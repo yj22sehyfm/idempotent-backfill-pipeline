@@ -7,6 +7,7 @@ import sqlite3
 import sys
 
 from .plan import build_plan, parse_day
+from .report import build_report, write_report
 from .runner import run_plan
 from .state import StateStore
 
@@ -42,6 +43,7 @@ def main(argv: list[str] | None = None) -> int:
         help="SQL per partition; {day} is replaced with YYYY-MM-DD",
     )
     run_p.add_argument("--dry-run", action="store_true")
+    run_p.add_argument("--report", help="write a JSON run report to this path")
 
     status_p = sub.add_parser("status", help="count runs per status for a table")
     status_p.add_argument("--table", required=True)
@@ -92,6 +94,10 @@ def main(argv: list[str] | None = None) -> int:
             on_event=lambda level, part, msg: print(f"[{level}] {msg}"),
         )
         print(json.dumps(summary.as_dict()))
+        if args.report:
+            report = build_report(summary, spec=args.spec, table=args.table,
+                                  start=args.start, end=args.end)
+            write_report(report, args.report)
         if summary.failed or summary.errors:
             for line in summary.errors:
                 print(f"[fail] {line}", file=sys.stderr)
