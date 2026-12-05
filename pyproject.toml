@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "backfill"
+version = "0.2.0"
+description = "Idempotent, resumable backfill runner for partitioned tables"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Aylin Demir" }]
+dependencies = []
+
+[project.scripts]
+backfill = "backfill.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["backfill*"]
